@@ -1,0 +1,803 @@
+# Todo Application - Complete Project Specification
+
+**Project Name**: Todo Application
+**Repository**: to-do
+**Created**: 2025-12-28
+**Last Updated**: 2026-01-08
+**Current Status**: Phase IV Complete, Phase V Specification Ready
+
+---
+
+## Project Overview
+
+A multi-phase, full-featured todo application demonstrating progressive evolution from CLI to cloud-native deployment with AI capabilities.
+
+**Core Purpose**: Build a production-ready, cloud-native todo application with event-driven architecture and intelligent task management.
+
+**Target Users**: Individual users requiring task management with AI assistance, reminders, and cross-platform access.
+
+---
+
+## Phase I – CLI Todo Application
+
+**Status**: ✅ Complete
+**Branch**: `cli-todo-app`
+**Location**: `src/`
+**Spec**: `specs/001-cli-todo-app/spec.md`
+
+### Description
+Command-line todo application with in-memory storage for single-user task management.
+
+### Features
+- Add, view, update, delete tasks
+- Task priorities (high/medium/low)
+- In-memory storage
+- Python standard library only
+- Interactive command-line interface
+
+### Technology Stack
+- Python 3.11+
+- Standard library (no external dependencies)
+
+### Key Deliverables
+- ✅ CLI application (`src/main.py`)
+- ✅ Task CRUD operations
+- ✅ Priority management
+- ✅ User documentation
+
+---
+
+## Phase II – Web Application (Multi-User)
+
+**Status**: ✅ Complete
+**Branch**: `002-phase2-web`
+**Location**: `backend/`, `frontend/`
+**Spec**: `specs/002-phase2-web/spec.md`
+
+### Description
+Full-stack web application with user authentication, persistent storage, and personal task dashboards.
+
+### Features
+- User authentication (register/login/logout)
+- Personal task dashboard with user isolation
+- Task CRUD operations with priority
+- Multi-user support
+- Persistent storage (PostgreSQL)
+- RESTful API
+- Responsive web interface
+
+### Technology Stack
+
+**Backend**:
+- FastAPI 0.104+
+- SQLModel (ORM)
+- Neon Serverless PostgreSQL
+- JWT authentication
+- Python 3.11+
+
+**Frontend**:
+- Next.js 16+ (App Router)
+- React 19+
+- TypeScript
+- Tailwind CSS
+
+### Key Deliverables
+- ✅ FastAPI backend with authentication
+- ✅ Next.js frontend
+- ✅ PostgreSQL database integration
+- ✅ JWT-based security
+- ✅ User isolation
+- ✅ API documentation (OpenAPI)
+
+---
+
+## Phase III – AI-Powered Chatbot
+
+**Status**: ✅ Complete
+**Branch**: `003-phase3-ai-chatbot`
+**Location**: `backend/`, `frontend/`
+**Spec**: `specs/003-phase3-ai-chatbot/spec.md`
+
+### Description
+AI-powered natural language interface for task management integrated into the web application.
+
+### Features
+- Natural language task creation
+- Natural language task updates
+- Conversational task queries
+- Task completion via chat
+- Context-aware AI responses
+- Integration with existing task system
+
+### Technology Stack
+- Anthropic Claude API
+- MCP (Model Context Protocol) server
+- WebSocket/Server-Sent Events for real-time chat
+- Streaming AI responses
+
+### Key Deliverables
+- ✅ AI chatbot integration
+- ✅ Natural language processing for tasks
+- ✅ MCP server tools
+- ✅ Real-time chat interface
+- ✅ Context-aware task management
+
+---
+
+## Phase IV – Kubernetes Deployment
+
+**Status**: ✅ Complete
+**Branch**: `004-phase4-kubernetes`
+**Location**: `k8s/`, `helm/`
+**Spec**: `specs/004-phase4-kubernetes/`
+
+### Description
+Production-ready Kubernetes deployment with Helm charts, automation, and monitoring for local Minikube cluster.
+
+### Features
+- Containerized application (Docker)
+- Kubernetes manifests
+- Helm chart for parameterized deployments
+- High availability (2+ replicas)
+- Health checks and probes
+- Rolling updates
+- Automated deployment scripts
+- Comprehensive validation
+- Multi-format monitoring
+
+### Technology Stack
+- Docker (multi-stage builds)
+- Kubernetes 1.28+
+- Helm 3
+- Minikube
+- NGINX Ingress
+
+### Key Deliverables
+- ✅ Docker images (frontend, backend)
+- ✅ Kubernetes manifests (8 resources)
+- ✅ Helm chart (fully parameterized)
+- ✅ Deployment automation scripts (7 tools)
+- ✅ Validation framework (25+ checks)
+- ✅ Monitoring tools (JSON/YAML/text outputs)
+- ✅ Comprehensive documentation (6 guides)
+
+### Infrastructure Components
+- **Deployments**: Frontend (2 replicas), Backend (2 replicas)
+- **Services**: ClusterIP for internal communication
+- **Ingress**: NGINX for external access
+- **ConfigMaps**: Non-sensitive configuration
+- **Secrets**: Database credentials, JWT secrets
+- **Resource Management**: CPU/memory requests and limits
+- **Security**: Non-root containers, security contexts
+
+---
+
+## Phase V – Advanced Cloud Deployment
+
+**Status**: 🚧 Specification Phase
+**Branch**: TBD
+**Location**: TBD
+**Spec**: This document
+
+### Description
+Event-driven architecture with Kafka messaging via Dapr PubSub, reminders, recurring tasks, and production cloud deployment with CI/CD.
+
+### Objectives
+1. **Event-Driven Architecture**: Decouple components using asynchronous messaging
+2. **Task Reminders**: Time-based notifications for task deadlines
+3. **Recurring Tasks**: Automated creation of repeating tasks
+4. **Cloud Deployment**: Deploy to production Kubernetes cluster (GKE, EKS, or AKS)
+5. **CI/CD Pipeline**: Automated build, test, and deployment workflows
+
+---
+
+### Feature Requirements
+
+#### 1. Event-Driven Architecture
+
+**Description**: Implement event-driven communication between application components using Kafka via Dapr PubSub.
+
+**WHAT (Not HOW)**:
+- Task creation events published to message broker
+- Task update events published to message broker
+- Task completion events published to message broker
+- Task deletion events published to message broker
+- Event consumers for notifications, analytics, and audit logging
+- Decoupled architecture where services communicate via events
+- Event schema versioning and validation
+- Dead letter queue for failed event processing
+- Event replay capability for recovery scenarios
+
+**Components**:
+- **Event Publishers**: Backend API publishes events on task operations
+- **Event Consumers**: Separate services consume events for different purposes
+- **Message Broker**: Kafka managed via Dapr PubSub component
+- **Event Store**: Persistent event log for auditing and replay
+
+**Non-Functional Requirements**:
+- Events must be published within 100ms of task operation
+- Event delivery must be guaranteed (at-least-once semantics)
+- Event ordering must be maintained per task ID
+- Support for 1000+ events per second
+- Event retention for minimum 7 days
+
+---
+
+#### 2. Task Reminders
+
+**Description**: Automated notification system for tasks with due dates and reminder preferences.
+
+**WHAT (Not HOW)**:
+- Users can set due dates on tasks
+- Users can configure reminder timing (e.g., 1 hour before, 1 day before)
+- System sends notifications at configured reminder times
+- Notifications delivered via multiple channels (email, in-app, webhook)
+- Users can snooze reminders
+- Reminders respect user timezone settings
+- Reminder preferences configurable per task and per user
+- Notification history for audit trail
+
+**Reminder Types**:
+- **Absolute**: Notify at specific date/time
+- **Relative**: Notify X hours/days before due date
+- **Recurring**: For recurring tasks (see Feature 3)
+
+**Notification Channels**:
+- In-app notifications (real-time via WebSocket)
+- Email notifications (asynchronous)
+- Webhook notifications (for integrations)
+- Push notifications (mobile app future support)
+
+**Non-Functional Requirements**:
+- Reminders must fire within 1 minute of scheduled time
+- Support for 100,000+ scheduled reminders
+- Graceful handling of timezone changes
+- No duplicate notifications for same reminder
+- Retry logic for failed notification delivery
+
+---
+
+#### 3. Recurring Tasks
+
+**Description**: Automated creation of tasks that repeat on a schedule.
+
+**WHAT (Not HOW)**:
+- Users can define task recurrence patterns
+- System automatically creates new task instances based on schedule
+- Recurrence patterns support daily, weekly, monthly, yearly frequencies
+- Support for custom intervals (e.g., every 3 days, every 2 weeks)
+- Support for end conditions (end date, max occurrences, or indefinite)
+- Ability to modify or skip individual occurrences
+- Ability to modify recurrence pattern for future instances
+- Bulk operations on recurring task series
+
+**Recurrence Patterns**:
+- **Daily**: Every N days
+- **Weekly**: Specific days of week (e.g., Monday and Wednesday)
+- **Monthly**: Specific day of month or relative (e.g., first Monday)
+- **Yearly**: Specific date annually
+- **Custom**: Complex patterns (e.g., last Friday of each quarter)
+
+**Task Instance Management**:
+- Each occurrence is a separate task instance
+- Relationship maintained between instances and parent pattern
+- Completing one instance doesn't affect others
+- Deleting parent pattern offers options (all future, all instances, single)
+- Template updates apply to future instances only
+
+**Non-Functional Requirements**:
+- Task generation happens daily via scheduled job
+- Support for 10,000+ active recurring patterns
+- Instances generated 30 days in advance
+- Pattern parsing and validation at creation time
+- Timezone-aware scheduling
+
+---
+
+#### 4. Dapr PubSub Integration
+
+**Description**: Use Dapr (Distributed Application Runtime) for cloud-agnostic messaging with Kafka.
+
+**WHAT (Not HOW)**:
+- Dapr sidecar injected into Kubernetes pods
+- Kafka configured as Dapr PubSub component
+- Services publish and subscribe via Dapr APIs
+- Cloud-agnostic messaging abstraction
+- Support for local development with alternative message broker (e.g., Redis)
+- Topic-based routing for different event types
+- Message metadata and headers support
+- Observability and tracing for message flows
+
+**Topics**:
+- `tasks.created`
+- `tasks.updated`
+- `tasks.completed`
+- `tasks.deleted`
+- `reminders.scheduled`
+- `reminders.fired`
+- `recurring.generated`
+
+**Dapr Components**:
+- **PubSub**: Kafka for production, Redis for local/development
+- **State Store**: For reminder scheduler state (optional)
+- **Bindings**: For external integrations (optional)
+
+**Non-Functional Requirements**:
+- Zero code changes when switching message brokers
+- Support for both Minikube (local) and cloud Kubernetes
+- Automated Dapr installation and configuration
+- Health checks for Dapr sidecar
+- Graceful degradation if message broker unavailable
+
+---
+
+#### 5. Local Minikube Deployment
+
+**Description**: Extend Phase IV Minikube deployment with new event-driven components.
+
+**WHAT (Not HOW)**:
+- Kafka deployed via Helm chart (Strimzi or Bitnami)
+- Dapr installed in Minikube cluster
+- Reminder scheduler deployed as Kubernetes CronJob or Deployment
+- Recurring task generator deployed as Kubernetes CronJob
+- Event consumer services deployed as Deployments
+- Updated Helm chart with all new components
+- ConfigMaps for event topic configuration
+- Secrets for Kafka credentials (if applicable)
+- Resource limits for all new components
+- Health checks and readiness probes
+
+**New Components**:
+- **Kafka Cluster**: 3 brokers (or single for local)
+- **Dapr Control Plane**: Operator, placement, sidecar injector
+- **Reminder Service**: Scheduled job or continuous process
+- **Recurring Task Generator**: CronJob (runs daily)
+- **Event Consumer(s)**: Analytics, audit logging, notifications
+
+**Non-Functional Requirements**:
+- All Phase IV quality requirements maintained
+- Automated deployment script updated
+- Validation script includes new components
+- Documentation updated with new architecture
+- Resource footprint documented and optimized for Minikube
+
+---
+
+#### 6. Production Cloud Deployment
+
+**Description**: Deploy application to production-grade Kubernetes cluster on cloud provider.
+
+**WHAT (Not HOW)**:
+- Support for major cloud providers (GCP GKE, AWS EKS, Azure AKS)
+- Production-grade Kafka (managed service or self-hosted)
+- Multi-zone/region deployment for high availability
+- Automatic scaling (HPA for pods, cluster autoscaler)
+- Production Ingress with TLS/SSL certificates
+- External secrets management (Google Secret Manager, AWS Secrets Manager, Azure Key Vault)
+- Production database (managed PostgreSQL with read replicas)
+- Observability stack (Prometheus, Grafana, Loki for logs)
+- Backup and disaster recovery procedures
+- Cost optimization and resource tagging
+- Security hardening (network policies, pod security policies)
+- Compliance and audit logging
+
+**Cloud Components**:
+- **Managed Kubernetes**: GKE, EKS, or AKS
+- **Managed Kafka**: Confluent Cloud, Amazon MSK, or Azure Event Hubs
+- **Managed Database**: Cloud SQL, RDS PostgreSQL, or Azure Database
+- **Load Balancer**: Cloud-native ingress with TLS
+- **DNS**: Cloud DNS with custom domain
+- **Monitoring**: Cloud-native monitoring or Prometheus/Grafana
+- **Logging**: Cloud-native logging or ELK/Loki stack
+- **Secrets**: Cloud secret manager services
+- **Container Registry**: GCR, ECR, or ACR
+
+**Non-Functional Requirements**:
+- 99.9% uptime SLA
+- Auto-scaling based on CPU/memory/custom metrics
+- Multi-zone deployment (minimum 2 zones)
+- Automated backups (daily, 30-day retention)
+- TLS everywhere (HTTPS for external, mTLS for internal optional)
+- Cost budget alerts and monitoring
+- Infrastructure as Code (Terraform or cloud-native tools)
+- Compliance with security best practices (CIS benchmarks)
+
+---
+
+#### 7. CI/CD Pipeline
+
+**Description**: Automated build, test, and deployment pipeline for continuous delivery.
+
+**WHAT (Not HOW)**:
+- Automated builds triggered by git commits
+- Automated testing (unit, integration, end-to-end)
+- Automated Docker image building and pushing to registry
+- Automated deployment to environments (dev, staging, production)
+- Automated rollback on deployment failures
+- Blue-green or canary deployment strategies
+- Automated smoke tests post-deployment
+- Pipeline notifications (Slack, email, etc.)
+- Deployment approvals for production
+- Audit trail of all deployments
+
+**Pipeline Stages**:
+1. **Source**: Trigger on git push (main, develop branches)
+2. **Build**: Compile, lint, security scan
+3. **Test**: Unit tests, integration tests
+4. **Package**: Build Docker images, push to registry
+5. **Deploy Dev**: Automatic deployment to dev environment
+6. **Deploy Staging**: Automatic deployment to staging
+7. **Test Staging**: End-to-end tests on staging
+8. **Deploy Production**: Manual approval + deployment
+9. **Smoke Test**: Validate production deployment
+10. **Notify**: Send deployment notifications
+
+**CI/CD Tools (Cloud-Agnostic)**:
+- **GitHub Actions**, **GitLab CI**, or **Jenkins**
+- **Docker** for containerization
+- **Helm** for Kubernetes deployments
+- **ArgoCD** or **FluxCD** for GitOps (optional)
+- **Trivy** or **Snyk** for security scanning
+- **SonarQube** for code quality (optional)
+
+**Non-Functional Requirements**:
+- Pipeline execution time under 15 minutes (dev deployment)
+- Automated rollback within 2 minutes on failure
+- Zero-downtime deployments (rolling updates)
+- Audit log of all pipeline executions
+- Secrets never exposed in pipeline logs
+- Parallel execution where possible
+- Pipeline as code (versioned with application)
+
+---
+
+### Event Flow Examples
+
+#### Example 1: Task Creation with Reminder
+1. User creates task via API/chatbot with due date and reminder
+2. Backend saves task to database
+3. Backend publishes `tasks.created` event to Kafka
+4. Reminder service consumes event and schedules reminder
+5. At reminder time, reminder service publishes `reminders.fired` event
+6. Notification service consumes event and sends notification to user
+
+#### Example 2: Recurring Task Generation
+1. Recurring task generator CronJob runs daily (e.g., 2 AM UTC)
+2. Queries database for recurring patterns needing new instances
+3. Creates task instances for next 30 days
+4. Publishes `tasks.created` event for each instance
+5. Reminder service picks up events and schedules reminders
+6. Audit service logs all generated instances
+
+#### Example 3: Task Completion
+1. User marks task complete via UI or chatbot
+2. Backend updates task status in database
+3. Backend publishes `tasks.completed` event to Kafka
+4. Analytics service consumes event and updates metrics
+5. Reminder service consumes event and cancels pending reminders
+6. Audit service logs completion event with timestamp
+
+---
+
+### Architecture Diagram (Conceptual)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Users / Clients                           │
+│            (Web Browser, Mobile App, API Clients)               │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         │ HTTPS
+                         │
+┌────────────────────────▼────────────────────────────────────────┐
+│                    Cloud Load Balancer                           │
+│                  (NGINX Ingress / ALB / GLB)                     │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+         ┌───────────────┴───────────────┐
+         │                               │
+┌────────▼────────┐             ┌───────▼────────┐
+│   Frontend      │             │   Backend API   │
+│   (Next.js)     │             │   (FastAPI)     │
+│   Pods (2+)     │             │   Pods (2+)     │
+└─────────────────┘             └────────┬────────┘
+                                         │
+                      ┌──────────────────┼──────────────────┐
+                      │                  │                  │
+                      │ Dapr Sidecar    │                  │
+                      │ (PubSub)        │                  │
+                      └──────────────────┼──────────────────┘
+                                         │
+                         ┌───────────────┼───────────────┐
+                         │               │               │
+                    PostgreSQL      Kafka Cluster    Dapr Runtime
+                    (Managed)       (3+ Brokers)    (Control Plane)
+                         │               │               │
+                         │               └───────┬───────┘
+                         │                       │
+            ┌────────────┴────────────┬──────────▼──────────────┐
+            │                         │                         │
+    ┌───────▼────────┐    ┌──────────▼────────┐    ┌──────────▼────────┐
+    │ Reminder       │    │ Recurring Task    │    │ Event Consumers   │
+    │ Service        │    │ Generator         │    │ (Analytics, Audit,│
+    │ (Deployment)   │    │ (CronJob)         │    │  Notifications)   │
+    └────────────────┘    └───────────────────┘    └───────────────────┘
+```
+
+---
+
+### Data Model Extensions
+
+#### Task Table Extensions
+```
+tasks (existing table extended):
+- due_date (timestamp, nullable)
+- reminder_time (timestamp, nullable)
+- reminder_config (jsonb, nullable) - reminder preferences
+- recurrence_pattern_id (uuid, nullable, FK to recurrence_patterns)
+- recurrence_instance_id (uuid, nullable) - unique per instance
+- is_recurring (boolean, default false)
+```
+
+#### New Tables
+```
+recurrence_patterns:
+- id (uuid, primary key)
+- user_id (uuid, FK to users)
+- task_template (jsonb) - template for task creation
+- frequency (enum: daily, weekly, monthly, yearly, custom)
+- interval (integer) - e.g., every 2 weeks
+- end_date (timestamp, nullable)
+- max_occurrences (integer, nullable)
+- timezone (string)
+- created_at (timestamp)
+- updated_at (timestamp)
+
+reminders:
+- id (uuid, primary key)
+- task_id (uuid, FK to tasks)
+- user_id (uuid, FK to users)
+- scheduled_time (timestamp)
+- status (enum: pending, fired, cancelled)
+- notification_channels (jsonb) - which channels to use
+- created_at (timestamp)
+- fired_at (timestamp, nullable)
+
+events (event sourcing table):
+- id (uuid, primary key)
+- event_type (string) - e.g., tasks.created
+- aggregate_id (uuid) - e.g., task_id
+- user_id (uuid)
+- payload (jsonb)
+- metadata (jsonb)
+- created_at (timestamp)
+- version (integer)
+```
+
+---
+
+### Testing Requirements
+
+#### Unit Tests
+- Event publishing logic
+- Event consumption logic
+- Recurrence pattern parsing
+- Reminder scheduling logic
+- Dapr integration mocking
+
+#### Integration Tests
+- End-to-end event flow (publish → consume)
+- Kafka integration with Dapr
+- Database operations for new tables
+- Reminder firing accuracy
+- Recurring task generation
+
+#### End-to-End Tests
+- Task creation triggers reminder scheduling
+- Recurring task pattern creates instances correctly
+- Reminders fire at correct times
+- Events flow through all consumers
+- UI interactions with new features
+
+#### Performance Tests
+- Event throughput (1000+ events/sec)
+- Reminder scheduling under load (100k+ reminders)
+- Recurring task generation performance
+- Database query performance with new indexes
+
+#### Chaos Tests
+- Kafka broker failure handling
+- Dapr sidecar crash recovery
+- Missed reminder recovery
+- Event replay after downtime
+
+---
+
+### Security Considerations
+
+- Kafka authentication and authorization (SASL/SSL)
+- Dapr component secrets encryption
+- Event payload encryption (if PII)
+- Access control for recurring patterns (user isolation)
+- Webhook authentication for outbound notifications
+- Rate limiting for event publishing
+- Input validation for recurrence patterns (prevent DoS via complex patterns)
+- Audit logging for all reminder and recurring task operations
+
+---
+
+### Observability Requirements
+
+#### Metrics
+- Event publishing rate per topic
+- Event consumption lag per consumer
+- Reminder firing accuracy (on-time vs delayed)
+- Recurring task generation success rate
+- Kafka broker health metrics
+- Dapr sidecar latency
+
+#### Logs
+- All events published (with correlation IDs)
+- All events consumed (with processing status)
+- Reminder scheduling and firing logs
+- Recurring task generation logs
+- Errors and exceptions with stack traces
+
+#### Traces
+- Distributed tracing for event flows (Dapr → Kafka → Consumer)
+- Trace IDs propagated through all services
+- End-to-end request tracing from API to notification
+
+#### Dashboards
+- Real-time event flow visualization
+- Reminder scheduler health
+- Recurring task generation metrics
+- System resource utilization
+- Error rates and latency percentiles
+
+---
+
+### Deployment Requirements
+
+#### Local (Minikube)
+- Single Kafka broker acceptable
+- Redis as alternative PubSub for development
+- In-memory reminder scheduler (testing)
+- Simplified monitoring (basic metrics)
+
+#### Cloud (Production)
+- Multi-broker Kafka cluster (HA)
+- Managed Kafka service preferred
+- Managed PostgreSQL with replication
+- Full observability stack
+- Auto-scaling for all services
+- Multi-zone deployment
+- Production-grade secrets management
+
+---
+
+### Success Criteria
+
+Phase V is considered complete when:
+
+1. **Event-Driven Architecture**
+   - ✅ All task operations publish events to Kafka
+   - ✅ Minimum 3 event consumers operational (notifications, analytics, audit)
+   - ✅ Events persisted and replayable
+   - ✅ Dead letter queue handles failures
+
+2. **Task Reminders**
+   - ✅ Users can set due dates and reminders via UI and chatbot
+   - ✅ Reminders fire within 1 minute of scheduled time
+   - ✅ Notifications delivered via email and in-app
+   - ✅ Users can snooze or dismiss reminders
+
+3. **Recurring Tasks**
+   - ✅ Users can create recurring patterns (daily, weekly, monthly)
+   - ✅ Task instances auto-generated daily
+   - ✅ Users can modify or cancel individual instances
+   - ✅ Bulk operations work on recurring series
+
+4. **Dapr Integration**
+   - ✅ Dapr deployed to both Minikube and cloud
+   - ✅ Kafka configured as PubSub component
+   - ✅ Services communicate via Dapr APIs
+   - ✅ Fallback to Redis PubSub for local development
+
+5. **Local Deployment**
+   - ✅ Minikube setup updated with all Phase V components
+   - ✅ One-command deployment script
+   - ✅ Validation script covers new services
+   - ✅ Documentation updated
+
+6. **Cloud Deployment**
+   - ✅ Production deployment on GKE, EKS, or AKS
+   - ✅ Managed Kafka or equivalent
+   - ✅ TLS/HTTPS everywhere
+   - ✅ Auto-scaling operational
+   - ✅ Monitoring and alerting configured
+
+7. **CI/CD Pipeline**
+   - ✅ Automated builds and tests on every commit
+   - ✅ Automated deployment to dev/staging
+   - ✅ Manual approval for production deployment
+   - ✅ Automated rollback on failure
+   - ✅ Pipeline execution time under 15 minutes
+
+8. **Testing**
+   - ✅ Unit test coverage >80%
+   - ✅ Integration tests pass
+   - ✅ End-to-end tests pass
+   - ✅ Performance tests meet SLAs
+
+9. **Documentation**
+   - ✅ Architecture documentation complete
+   - ✅ Deployment runbooks updated
+   - ✅ API documentation updated
+   - ✅ User guide for new features
+
+---
+
+### Out of Scope for Phase V
+
+The following are explicitly **not** included in Phase V and may be considered for future phases:
+
+- Mobile applications (iOS/Android)
+- Real-time collaborative task editing
+- Task attachments (files, images)
+- Advanced analytics and reporting dashboards
+- Third-party integrations (Google Calendar, Slack, etc.)
+- Multi-language support (i18n)
+- RBAC (role-based access control) beyond user isolation
+- Custom fields for tasks
+- Task dependencies and subtasks
+- Time tracking
+- Task comments and collaboration
+- Offline mode and sync
+- Multi-tenancy (organizations/teams)
+
+---
+
+### Dependencies
+
+Phase V requires successful completion of:
+- ✅ Phase I (CLI application)
+- ✅ Phase II (Web application with authentication)
+- ✅ Phase III (AI chatbot)
+- ✅ Phase IV (Kubernetes deployment)
+
+---
+
+### Risks and Mitigation
+
+| Risk | Impact | Probability | Mitigation |
+|------|--------|-------------|------------|
+| Kafka operational complexity | High | Medium | Use managed Kafka service for production; comprehensive docs |
+| Dapr learning curve | Medium | High | Start with simple PubSub, expand incrementally; reference examples |
+| Reminder accuracy at scale | High | Medium | Use proven scheduling libraries; load test early |
+| Cloud cost overruns | Medium | Medium | Set budget alerts; auto-scaling limits; cost optimization reviews |
+| CI/CD pipeline complexity | Medium | Low | Use established tools (GitHub Actions); modular pipeline design |
+| Event ordering issues | High | Low | Use Kafka partitioning by task ID; document ordering guarantees |
+| Timezone handling bugs | Medium | Medium | Comprehensive timezone testing; use standard libraries (pytz, Luxon) |
+
+---
+
+### Timeline Considerations
+
+**Note**: This specification describes **WHAT** needs to be built, not **WHEN**. Implementation timeline and scheduling are project management concerns outside the scope of this specification.
+
+---
+
+### Approval
+
+This specification is ready for review and approval before proceeding to planning and implementation phases.
+
+**Next Steps**:
+1. Review and approve this specification
+2. Enter planning phase (create `specs/005-phase5-advanced-cloud/plan.md`)
+3. Generate implementation tasks (create `specs/005-phase5-advanced-cloud/tasks.md`)
+4. Begin implementation
+
+---
+
+**End of Specification**

@@ -67,3 +67,26 @@ htmlcov/
 *.tmp
 *.bak
 *.swp
+
+# Node.js / Frontend
+node_modules/
+.next/
+out/
+.nuxt/
+dist/
+.cache/
+.parcel-cache/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.npm/
+.yarn/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js specific
+.next/
+.vercel
+*.tsbuildinfo
+
