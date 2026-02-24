@@ -1,11 +1,21 @@
-"""FastAPI main application."""
+"""FastAPI main application.
+
+Task: T-563 - Extend main.py to initialize DaprEventPublisher
+Phase: Phase V - Event-Driven Architecture
+"""
 
 import os
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from app.database import create_db_and_tables
-from app.routers import auth, tasks, chat
+from app.routers import auth, tasks, chat, recurring, reminders
+from app.events.publisher import close_event_publisher
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -60,14 +70,38 @@ async def on_startup():
     create_db_and_tables()
 
     # Initialize MCP tools cache to avoid asyncio.run() in request handlers
-    from app.mcp.server import initialize_tools
-    await initialize_tools()
+    try:
+        from app.mcp.server import initialize_tools
+        await initialize_tools()
+    except ImportError:
+        # MCP module not available, skip initialization
+        logger.warning("MCP module not available, skipping initialization")
+
+    # T-563: Log event publisher status
+    from app.events.publisher import get_event_publisher
+    publisher = get_event_publisher()
+    logger.info(f"Event publisher initialized: enabled={publisher.enabled}")
+
+
+@app.on_event("shutdown")
+async def on_shutdown():
+    """Cleanup on server shutdown.
+
+    Task: T-563 - Extend main.py for event publisher lifecycle
+    """
+    # Close event publisher HTTP client
+    logger.info("Shutting down event publisher...")
+    await close_event_publisher()
+    logger.info("Event publisher closed")
 
 
 # Mount routers
 app.include_router(auth.router, prefix="/api")
 app.include_router(tasks.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
+# Phase V routers
+app.include_router(recurring.router, prefix="/api")
+app.include_router(reminders.router, prefix="/api")
 
 
 @app.get("/")

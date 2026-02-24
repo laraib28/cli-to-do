@@ -1,6 +1,7 @@
 # AI-Generated Kubernetes Deployment - Backend
 # Generated: 2026-01-08
-# Purpose: Deploy FastAPI backend application
+# Updated: 2026-01-14 (Phase V - Dapr Integration)
+# Purpose: Deploy FastAPI backend application with Dapr sidecar
 
 apiVersion: apps/v1
 kind: Deployment
@@ -25,11 +26,18 @@ spec:
       labels:
         app: todo-backend
         tier: backend
+      # Phase V: Dapr annotations for sidecar injection
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "backend-api"
+        dapr.io/app-port: "8000"
+        dapr.io/log-level: "info"
+        dapr.io/enable-api-logging: "true"
     spec:
       containers:
       - name: backend
         image: todo-backend:latest
-        imagePullPolicy: Never  # Use local image from Minikube
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
           name: http
@@ -95,6 +103,15 @@ spec:
             configMapKeyRef:
               name: todo-config
               key: CHAT_RATE_LIMIT
+        # Phase V: Event publishing configuration
+        - name: EVENT_PUBLISHING_ENABLED
+          value: "true"
+        - name: DAPR_HOST
+          value: "localhost"
+        - name: DAPR_HTTP_PORT
+          value: "3500"
+        - name: DAPR_PUBSUB_NAME
+          value: "todo-pubsub"
         resources:
           requests:
             memory: "256Mi"

@@ -1,5 +1,7 @@
 "use client";
 
+import type { JSX } from "react";
+
 interface ChatMessageProps {
   role: "user" | "assistant";
   content: string;

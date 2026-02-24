@@ -9,7 +9,17 @@ from openai import AsyncOpenAI
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.models import ConversationHistory
-from app.mcp.server import get_tool_definitions, execute_tool
+try:
+    from app.mcp.server import get_tool_definitions, execute_tool
+except ImportError:
+    # MCP module not available, define fallback functions
+    def get_tool_definitions():
+        """Fallback when MCP is not available."""
+        return []
+
+    async def execute_tool(tool_name: str, session, user_id: int, **kwargs):
+        """Fallback when MCP is not available."""
+        return {"success": False, "error": "MCP tools not available"}
 from app.ai.prompts import SYSTEM_PROMPT
 
 
@@ -23,6 +33,10 @@ class TodoAgent:
         self.max_tokens = int(os.getenv("OPENAI_MAX_TOKENS", "500"))
         self.temperature = float(os.getenv("OPENAI_TEMPERATURE", "0.7"))
         self.tools = get_tool_definitions()
+
+        # If no tools are available, set tools to None to avoid passing empty list to OpenAI
+        if not self.tools:
+            self.tools = None
 
     async def get_conversation_context(
         self,
@@ -120,60 +134,82 @@ class TodoAgent:
         # Multi-step tool calling loop: allow the model to (1) list_tasks, (2) pick an ID,
         # (3) update/delete/toggle, before producing the final user-facing response.
         max_tool_rounds = 5
-        for _ in range(max_tool_rounds):
+
+        # Only use tools if they are available
+        if self.tools is None or len(self.tools) == 0:
+            # If no tools available, send request without tools
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                tools=self.tools,
                 max_tokens=self.max_tokens,
                 temperature=self.temperature
             )
 
             message = response.choices[0].message
+            assistant_message = message.content
+        else:
+            # Tool-enabled processing
+            metadata = None
+            assistant_message = None
 
-            if not message.tool_calls:
-                assistant_message = message.content
-                break
-
-            # Execute ALL tool calls returned in this round.
-            for tool_call in message.tool_calls:
-                tool_name = tool_call.function.name
-                tool_args = json.loads(tool_call.function.arguments)
-
-                tool_result = await execute_tool(
-                    tool_name=tool_name,
-                    session=session,
-                    user_id=user_id,
-                    **tool_args
+            for _ in range(max_tool_rounds):
+                response = await self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    tools=self.tools,
+                    max_tokens=self.max_tokens,
+                    temperature=self.temperature
                 )
 
-                # Keep the latest successful metadata (final action usually matters most).
-                tool_metadata = self._generate_metadata(tool_name, tool_result)
-                if tool_metadata is not None:
-                    metadata = tool_metadata
+                message = response.choices[0].message
 
-                messages.append({
-                    "role": "assistant",
-                    "content": None,
-                    "tool_calls": [
-                        {
-                            "id": tool_call.id,
-                            "type": "function",
-                            "function": {
-                                "name": tool_name,
-                                "arguments": tool_call.function.arguments
+                if not message.tool_calls:
+                    assistant_message = message.content
+                    break
+
+                # Execute ALL tool calls returned in this round.
+                for tool_call in message.tool_calls:
+                    tool_name = tool_call.function.name
+                    tool_args = json.loads(tool_call.function.arguments)
+
+                    tool_result = await execute_tool(
+                        tool_name=tool_name,
+                        session=session,
+                        user_id=user_id,
+                        **tool_args
+                    )
+
+                    # Keep the latest successful metadata (final action usually matters most).
+                    tool_metadata = self._generate_metadata(tool_name, tool_result)
+                    if tool_metadata is not None:
+                        metadata = tool_metadata
+
+                    messages.append({
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "id": tool_call.id,
+                                "type": "function",
+                                "function": {
+                                    "name": tool_name,
+                                    "arguments": tool_call.function.arguments
+                                }
                             }
-                        }
-                    ]
-                })
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": tool_call.id,
-                    "content": json.dumps(tool_result)
-                })
+                        ]
+                    })
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": json.dumps(tool_result)
+                    })
 
-        if assistant_message is None:
-            assistant_message = "I ran into an issue while processing your request. Please try again."
+            if assistant_message is None:
+                assistant_message = "I ran into an issue while processing your request. Please try again."
+
+        # Reset metadata to None if tools are not available
+        if self.tools is None or len(self.tools) == 0:
+            metadata = None
 
         # Save assistant response to history
         await self.save_message(session, user_id, "assistant", assistant_message)

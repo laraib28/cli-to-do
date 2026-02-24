@@ -7,7 +7,7 @@ from app.database import get_session
 from app.dependencies import get_dev_or_current_user  # DEV-ONLY: Uses dev bypass in development mode
 from app.models import User
 from app.schemas import ChatRequest, ChatResponse
-from app.ai.agent import TodoAgent
+#from app.ai.agent import TodoAgent
 
 router = APIRouter()
 
